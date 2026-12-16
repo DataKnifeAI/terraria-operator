@@ -72,12 +72,12 @@ func (r *TerrariaServerReconciler) handleAnnotationCommand(ctx context.Context, 
 		result = runErr.Error()
 		log.Info("annotation command failed", "command", cmd, "error", runErr)
 		if r.Recorder != nil {
-			r.Recorder.Event(server, corev1.EventTypeWarning, "CommandFailed", result)
+			r.Recorder.Eventf(server, nil, corev1.EventTypeWarning, "CommandFailed", "CommandFailed", "%s", result)
 		}
 	} else {
 		log.Info("annotation command succeeded", "command", cmd)
 		if r.Recorder != nil {
-			r.Recorder.Event(server, corev1.EventTypeNormal, "CommandSucceeded", cmd)
+			r.Recorder.Eventf(server, nil, corev1.EventTypeNormal, "CommandSucceeded", "CommandSucceeded", "%s", cmd)
 		}
 	}
 	return r.clearCommandAnnotation(ctx, server, cmd, result)

@@ -156,7 +156,7 @@ func BuildGateway(server *terrariav1alpha1.TerrariaServer) *gatewayv1.Gateway {
 			},
 			Listeners: []gatewayv1.Listener{{
 				Name:          gatewayv1.SectionName(ListenerGameTCP),
-				Port:          gatewayv1.PortNumber(port),
+				Port:          port,
 				Protocol:      gatewayv1.TCPProtocolType,
 				AllowedRoutes: sameNS,
 			}},
@@ -186,7 +186,7 @@ func BuildTCPRoute(server *terrariav1alpha1.TerrariaServer) *gatewayv1.TCPRoute 
 				BackendRefs: []gatewayv1.BackendRef{{
 					BackendObjectReference: gatewayv1.BackendObjectReference{
 						Name: gatewayv1.ObjectName(names.EnvoySvc),
-						Port: ptr.To(gatewayv1.PortNumber(port)),
+						Port: ptr.To(port),
 					},
 				}},
 			}},

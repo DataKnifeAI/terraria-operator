@@ -34,11 +34,11 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
+	crtrecorder "sigs.k8s.io/controller-runtime/pkg/recorder"
 	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
 )
 
@@ -48,7 +48,7 @@ const finalizerName = "terraria.dataknife.ai/finalizer"
 type TerrariaServerReconciler struct {
 	client.Client
 	Scheme   *runtime.Scheme
-	Recorder record.EventRecorder
+	Recorder crtrecorder.EventRecorder
 	Versions *tshock.VersionClient
 	RESTHTTP *http.Client
 }
@@ -97,7 +97,7 @@ func (r *TerrariaServerReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 
 	if err := worldcfg.ValidateSpec(server.Spec); err != nil {
 		if r.Recorder != nil {
-			r.Recorder.Event(server, corev1.EventTypeWarning, "ValidationFailed", err.Error())
+			r.Recorder.Eventf(server, nil, corev1.EventTypeWarning, "ValidationFailed", "ValidationFailed", "%s", err.Error())
 		}
 		_ = r.patchStatus(ctx, server, func(s *terrariav1alpha1.TerrariaServer) {
 			s.Status.Phase = terrariav1alpha1.PhaseFailed
