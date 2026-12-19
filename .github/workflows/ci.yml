@@ -1,8 +1,8 @@
-# Mirror to GitLab after lint + test + build; GitLab CI publishes the image to Harbor.
-# Uses org secret GITLAB_TOKEN; Harbor vars inherited from dk-raas/dkai GitLab group.
-name: Mirror to GitLab
+# GitHub: lint, envtest, compile. Mirror to GitLab on main; GitLab publishes Harbor.
+name: CI
 
 on:
+  pull_request:
   push:
     branches:
       - main
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   lint:
-    name: Lint
+    name: golangci-lint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,7 +30,7 @@ jobs:
           version: v2.12.2
 
   test:
-    name: Test
+    name: go test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -45,7 +45,7 @@ jobs:
         run: make test
 
   build:
-    name: Build
+    name: go build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
